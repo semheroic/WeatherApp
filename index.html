@@ -1,0 +1,373 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Aura Weather Pro | Global Intelligence</title>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+
+    <style>
+        :root {
+            --bg-dark: #0f172a;
+            --accent: #38bdf8;
+            --glass: rgba(255, 255, 255, 0.03);
+            --glass-border: rgba(255, 255, 255, 0.1);
+            --text-main: #f8fafc;
+            --text-dim: #94a3b8;
+            --card-radius: 24px;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Plus Jakarta Sans', sans-serif;
+        }
+
+        body {
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: var(--bg-dark);
+            background-image: radial-gradient(at 0% 0%, rgba(56, 189, 248, 0.15) 0, transparent 40%),
+                              radial-gradient(at 100% 100%, rgba(30, 58, 138, 0.2) 0, transparent 40%);
+            color: var(--text-main);
+            padding: 20px;
+            transition: background 1s ease;
+        }
+
+        /* Bento Grid Layout */
+        .dashboard {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            grid-template-rows: auto auto auto;
+            gap: 16px;
+            width: 100%;
+            max-width: 950px;
+        }
+
+        .card {
+            background: var(--glass);
+            backdrop-filter: blur(16px);
+            -webkit-backdrop-filter: blur(16px);
+            border: 1px solid var(--glass-border);
+            border-radius: var(--card-radius);
+            padding: 24px;
+            transition: transform 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275), border 0.3s ease;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .card:hover {
+            transform: translateY(-5px);
+            border-color: rgba(255, 255, 255, 0.25);
+            background: rgba(255, 255, 255, 0.06);
+        }
+
+        /* Card Positioning */
+        .span-full { grid-column: span 4; }
+        .span-2 { grid-column: span 2; }
+        .span-1 { grid-column: span 1; }
+
+        /* Search Section */
+        .search-area {
+            display: flex;
+            gap: 12px;
+            align-items: center;
+        }
+
+        .search-input-wrapper {
+            flex: 1;
+            background: rgba(0, 0, 0, 0.2);
+            border: 1px solid var(--glass-border);
+            border-radius: 16px;
+            padding: 12px 20px;
+            display: flex;
+            align-items: center;
+        }
+
+        input {
+            background: transparent;
+            border: none;
+            outline: none;
+            color: white;
+            width: 100%;
+            font-size: 16px;
+            margin-left: 12px;
+        }
+
+        .search-btn {
+            background: var(--accent);
+            color: #0f172a;
+            border: none;
+            width: 48px;
+            height: 48px;
+            border-radius: 14px;
+            cursor: pointer;
+            transition: 0.3s;
+        }
+
+        .search-btn:hover { transform: scale(1.05); filter: brightness(1.1); }
+
+        /* Hero Weather Card */
+        .hero-weather {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            background: linear-gradient(135deg, rgba(56, 189, 248, 0.1) 0%, rgba(255,255,255,0.02) 100%);
+        }
+
+        .temp-main { font-size: 72px; font-weight: 800; letter-spacing: -3px; line-height: 1; }
+        .city-label { font-size: 20px; font-weight: 600; color: var(--accent); margin-bottom: 4px; display: flex; align-items: center; gap: 8px; }
+        .condition-text { color: var(--text-dim); text-transform: capitalize; font-size: 18px; }
+
+        .weather-img-main {
+            width: 120px;
+            filter: drop-shadow(0 0 15px rgba(255,255,255,0.2));
+            animation: float 6s ease-in-out infinite;
+        }
+
+        /* Stats Cards */
+        .stat-label { color: var(--text-dim); font-size: 12px; text-transform: uppercase; font-weight: 700; letter-spacing: 1px; margin-bottom: 15px; display: flex; align-items: center; gap: 8px; }
+        .stat-value { font-size: 24px; font-weight: 600; }
+
+        /* Time Card */
+        .time-display { font-size: 38px; font-weight: 800; }
+        .date-display { color: var(--text-dim); font-size: 14px; margin-top: 4px; }
+
+        /* Animations */
+        @keyframes float {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-12px); }
+        }
+
+        .fade-in { animation: fadeInUp 0.6s cubic-bezier(0.23, 1, 0.32, 1) forwards; opacity: 0; }
+        @keyframes fadeInUp {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        /* Responsive */
+        @media (max-width: 800px) {
+            .dashboard { grid-template-columns: repeat(2, 1fr); }
+            .span-full, .span-2 { grid-column: span 2; }
+            .span-1 { grid-column: span 1; }
+        }
+    </style>
+</head>
+<body>
+
+<div class="dashboard">
+    <div class="card span-full search-area fade-in" style="animation-delay: 0.1s;">
+        <div class="search-input-wrapper">
+            <i class="fa-solid fa-earth-americas" style="color: var(--accent);"></i>
+            <input type="text" id="cityInput" placeholder="Search global cities (e.g., Tokyo, Dubai, New York)...">
+        </div>
+        <button class="search-btn" id="searchBtn"><i class="fa-solid fa-magnifying-glass"></i></button>
+    </div>
+
+    <div class="card span-2 hero-weather fade-in" style="animation-delay: 0.2s;">
+        <div>
+            <div class="city-label">
+                <i class="fa-solid fa-location-dot"></i>
+                <span id="cityName">London, GB</span>
+            </div>
+            <h1 class="temp-main" id="tempMain">--°</h1>
+            <p class="condition-text" id="description">Cloudy</p>
+        </div>
+        <img src="https://cdn-icons-png.flaticon.com/512/414/414825.png" class="weather-img-main" id="weatherImg">
+    </div>
+
+    <div class="card span-2 fade-in" style="animation-delay: 0.3s;">
+        <p class="stat-label"><i class="fa-regular fa-clock"></i> Local Time</p>
+        <div class="time-display" id="localTime">00:00:00</div>
+        <div class="date-display" id="localDate">Wednesday, February 11</div>
+    </div>
+
+    <div class="card span-1 fade-in" style="animation-delay: 0.4s;">
+        <p class="stat-label"><i class="fa-solid fa-droplet"></i> Humidity</p>
+        <p class="stat-value" id="humidity">--%</p>
+    </div>
+
+    <div class="card span-1 fade-in" style="animation-delay: 0.5s;">
+        <p class="stat-label"><i class="fa-solid fa-wind"></i> Wind Speed</p>
+        <p class="stat-value" id="wind">-- km/h</p>
+    </div>
+
+    <div class="card span-1 fade-in" style="animation-delay: 0.6s;">
+        <p class="stat-label"><i class="fa-solid fa-eye"></i> Visibility</p>
+        <p class="stat-value" id="visibility">-- km</p>
+    </div>
+
+    <div class="card span-1 fade-in" style="animation-delay: 0.7s;">
+        <p class="stat-label"><i class="fa-solid fa-temperature-half"></i> Feels Like</p>
+        <p class="stat-value" id="feelsLike">--°</p>
+    </div>
+</div>
+
+<script>
+    /**
+     * CONFIGURATION & CONSTANTS
+     * Note: OpenWeather keys can take 2 hours to activate after creation.
+     */
+    const API_CONFIG = {
+        key: 'c16f36b3df6e6544c28506d25ece087c',
+        baseUrl: 'https://api.openweathermap.org/data/2.5/weather',
+        units: 'metric'
+    };
+
+    let clockInterval = null;
+
+    /**
+     * UI STATE MANAGER
+     * Manages visual feedback for the user
+     */
+    const updateUIState = (state, message = "") => {
+        const cityNameEl = document.getElementById('cityName');
+        const descEl = document.getElementById('description');
+        
+        if (state === 'loading') {
+            cityNameEl.innerText = "Synchronizing...";
+            descEl.innerText = "Fetching atmospheric data...";
+            document.querySelectorAll('.stat-value').forEach(el => el.style.opacity = '0.3');
+        } else if (state === 'error') {
+            cityNameEl.innerText = "System Error";
+            descEl.innerText = message;
+            document.querySelectorAll('.stat-value').forEach(el => el.innerText = "--");
+        } else {
+            document.querySelectorAll('.stat-value').forEach(el => el.style.opacity = '1');
+        }
+    };
+
+    /**
+     * WORLD CLOCK ENGINE
+     * Calculates precise local time based on timezone offset
+     */
+    const startWorldClock = (timezoneOffset) => {
+        if (clockInterval) clearInterval(clockInterval);
+        
+        const tick = () => {
+            try {
+                const now = new Date();
+                const utc = now.getTime() + (now.getTimezoneOffset() * 60000);
+                const targetDate = new Date(utc + (1000 * timezoneOffset));
+
+                document.getElementById('localTime').innerText = targetDate.toLocaleTimeString([], { 
+                    hour: '2-digit', minute: '2-digit', second: '2-digit', hour12: true 
+                });
+                document.getElementById('localDate').innerText = targetDate.toLocaleDateString([], { 
+                    weekday: 'long', month: 'long', day: 'numeric' 
+                });
+            } catch (err) {
+                console.error("Clock Error:", err);
+            }
+        };
+        
+        tick();
+        clockInterval = setInterval(tick, 1000);
+    };
+
+    /**
+     * CORE WEATHER ENGINE
+     * Robust fetch with multi-layer error handling
+     */
+    const fetchWeather = async (city) => {
+        const query = city?.trim();
+        if (!query) return;
+
+        updateUIState('loading');
+
+        try {
+            const response = await fetch(
+                `${API_CONFIG.baseUrl}?q=${encodeURIComponent(query)}&units=${API_CONFIG.units}&appid=${API_CONFIG.key}`
+            );
+
+            const data = await response.json();
+
+            // 1. Handle API-Level Errors (401, 404, 429)
+            if (!response.ok) {
+                let errorMsg = "An unexpected error occurred.";
+                if (data.cod === "404") errorMsg = "Location not recognized.";
+                if (data.cod === "401") errorMsg = "API Key unauthorized or pending.";
+                if (data.cod === "429") errorMsg = "Request limit exceeded.";
+                
+                updateUIState('error', errorMsg);
+                return;
+            }
+
+            // 2. Defensive Data Mapping (Prevents "Cannot read property of undefined")
+            const uiData = {
+                name: data.name || "Unknown",
+                country: data.sys?.country || "",
+                temp: Math.round(data.main?.temp ?? 0),
+                feelsLike: Math.round(data.main?.feels_like ?? 0),
+                humidity: data.main?.humidity ?? 0,
+                wind: Math.round((data.wind?.speed ?? 0) * 3.6),
+                visibility: ((data.visibility ?? 0) / 1000).toFixed(1),
+                condition: data.weather?.[0]?.main || "Clear",
+                desc: data.weather?.[0]?.description || ""
+            };
+
+            // 3. Update Text Content
+            document.getElementById('cityName').innerText = `${uiData.name}, ${uiData.country}`;
+            document.getElementById('tempMain').innerText = `${uiData.temp}°`;
+            document.getElementById('description').innerText = uiData.desc;
+            document.getElementById('humidity').innerText = `${uiData.humidity}%`;
+            document.getElementById('wind').innerText = `${uiData.wind} km/h`;
+            document.getElementById('visibility').innerText = `${uiData.visibility} km`;
+            document.getElementById('feelsLike').innerText = `${uiData.feelsLike}°`;
+
+            // 4. Update Visuals
+            const iconMap = {
+                'Clear': '3222/3222807.png',
+                'Rain': '3351/3351979.png',
+                'Snow': '2315/2315309.png',
+                'Clouds': '414/414825.png',
+                'Drizzle': '3076/3076129.png',
+                'Thunderstorm': '1779/1779910.png',
+                'Mist': '1197/1197102.png',
+                'Smoke': '1197/1197102.png',
+                'Haze': '1197/1197102.png',
+                'Fog': '1197/1197102.png'
+            };
+            
+            const iconCode = iconMap[uiData.condition] || '414/414825.png';
+            document.getElementById('weatherImg').src = `https://cdn-icons-png.flaticon.com/512/${iconCode}`;
+
+            // 5. Contextual Updates
+            updateUIState('success');
+            startWorldClock(data.timezone);
+            
+            // Background Shift
+            document.body.style.background = uiData.temp > 25 
+                ? 'radial-gradient(at 0% 0%, #450a0a 0, transparent 40%), radial-gradient(at 100% 100%, #1e293b 0, transparent 40%), #0f172a' 
+                : 'radial-gradient(at 0% 0%, #0c4a6e 0, transparent 40%), radial-gradient(at 100% 100%, #1e293b 0, transparent 40%), #0f172a';
+
+        } catch (error) {
+            // 6. Handle Network-Level Errors (Offline, DNS issues)
+            console.error("Network/Runtime Error:", error);
+            updateUIState('error', "No internet connection or service down.");
+        }
+    };
+
+    /**
+     * INITIALIZATION & EVENT BINDING
+     */
+    document.addEventListener('DOMContentLoaded', () => {
+        const searchBtn = document.getElementById('searchBtn');
+        const cityInput = document.getElementById('cityInput');
+
+        searchBtn.addEventListener('click', () => fetchWeather(cityInput.value));
+        
+        cityInput.addEventListener('keydown', (e) => {
+            if (e.key === 'Enter') fetchWeather(cityInput.value);
+        });
+
+        // Professional Default
+        fetchWeather('London');
+    });
+</script>
+</body>
+</html>
